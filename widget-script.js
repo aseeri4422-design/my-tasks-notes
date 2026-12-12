@@ -1,4 +1,4 @@
-// مهامي وملاحظاتي V5.8
+// مهامي وملاحظاتي V5.9
 const key="my-tasks-widget-token";
 const url="https://aseeri4422-design.github.io/my-tasks-notes/";
 async function main(){
@@ -20,19 +20,33 @@ async function main(){
   if(family==="small"){line(w,open.length+" مفتوحة",23,true);line(w,open.filter(late).length+" متأخرة",14,true,"#ffb4a8");}
   else{const stats=w.addStack();stats.layoutHorizontally();stats.addSpacer();for(const [n,label,color] of [[open.length,"مفتوحة","#ffffff"],[tasks.length-open.length,"مكتملة","#b6f2ce"],[open.filter(late).length,"متأخرة","#ffb4a8"]]){const col=stats.addStack();col.layoutVertically();line(col,n,19,true,color);line(col,label,11,false,color);stats.addSpacer();}}
   w.addSpacer(5);
-  const shown=visible.slice(0,family==="large"?3:1);
-  for(const [i,x] of shown.entries()){
-   if(i>=0){w.addSpacer(7);const divider=w.addStack();divider.layoutHorizontally();divider.size=new Size(0,3);divider.backgroundColor=new Color("#d0ebe4");divider.cornerRadius=1;divider.addSpacer();w.addSpacer(7);}
-
+  const capacity=family==="large"?4:family==="medium"?2:1;
+  const shown=visible.slice(0,capacity);
+  function rule(){const d=w.addStack();d.layoutHorizontally();d.size=new Size(0,2);d.backgroundColor=new Color("#d0ebe4");d.addSpacer();}
+  function cell(parent,x,paired){
    const color=late(x)?"#ffb4a8":/مهم|عاجل|high/i.test(x.priority||"")?"#ffe1a0":"#ffffff";
-   line(w,(x.kind==="مهمة"?"":"ملاحظة • ")+(x.title||"بدون عنوان"),family==="large"?19:family==="small"?14:16,true,color);
-   if(x.note)line(w,String(x.note).split("\n").map(s=>"\u200F"+s).join("\n"),family==="large"?16:family==="small"?11:13,false,"#ffffff",family==="large"?(shown.length<=2?5:2):1);
+   function right(s,size,bold,ink,limit){const row=parent.addStack();row.layoutHorizontally();const t=row.addText("\u200F"+String(s));t.font=bold?Font.boldSystemFont(size):Font.systemFont(size);t.textColor=new Color(ink);t.lineLimit=limit;t.leftAlignText();row.addSpacer();}
+   right((x.kind==="مهمة"?"":"ملاحظة • ")+(x.title||"بدون عنوان"),family==="large"?17:14,true,color,paired?2:1);
+   if(x.note)right(String(x.note).split("\n").map(s=>"\u200F"+s).join("\n"),family==="large"?15:11,false,"#ffffff",family==="large"?(shown.length<=2?5:2):1);
    const date=x.due&&Number.isFinite(Date.parse(x.due))?new Date(x.due).toLocaleString("ar-SA",{calendar:"gregory",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"دون موعد";
-   line(w,(late(x)?"متأخرة • ":"")+date,family==="large"?14:11,false,color);w.addSpacer(4);
+   right((late(x)?"متأخرة • ":"")+date,family==="large"?12:10,false,color,2);
+  }
+  const step=family==="small"?1:2;
+  const width=Math.floor((Device.screenSize().width-64-24-14)/2);
+  for(let i=0;i<shown.length;i+=step){
+   rule();w.addSpacer(5);
+   const paired=step===2&&i+1<shown.length;
+   if(paired){
+    const row=w.addStack();row.layoutHorizontally();row.topAlignContent();row.spacing=6;
+    const first=row.addStack();first.layoutVertically();first.size=new Size(width,0);cell(first,shown[i],true);
+    const divider=row.addStack();divider.layoutVertically();divider.size=new Size(2,family==="large"?(shown.length<=2?108:76):46);divider.backgroundColor=new Color("#d0ebe4");divider.addSpacer();
+    const second=row.addStack();second.layoutVertically();second.size=new Size(width,0);cell(second,shown[i+1],true);
+   }else{const single=w.addStack();single.layoutVertically();cell(single,shown[i],false);}
+   w.addSpacer(5);
   }
   if(!visible.length)line(w,"لا توجد عناصر مفتوحة",13);
-  if(visible.length>(family==="large"?3:1))line(w,"+"+(visible.length-(family==="large"?3:1))+" عناصر أخرى",10);
-  w.addSpacer();line(w,"آخر قراءة "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"})+" • V5.8",10,false,"#d0ebe4");
+  if(visible.length>capacity)line(w,"+"+(visible.length-capacity)+" عناصر أخرى",10);
+  w.addSpacer();line(w,"آخر قراءة "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"})+" • V5.9",10,false,"#d0ebe4");
  }catch(e){line(w,"تعذر تحديث البيانات",14,true,"#ffb4a8");line(w,e.message,12,false,"#ffffff",2);w.addSpacer();}
  Script.setWidget(w);if(!config.runsInWidget)await w.presentLarge();Script.complete();
 }
