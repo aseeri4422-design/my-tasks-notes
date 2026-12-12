@@ -1,4 +1,4 @@
-// مهامي وملاحظاتي V5.7
+// مهامي وملاحظاتي V5.8
 const key="my-tasks-widget-token";
 const url="https://aseeri4422-design.github.io/my-tasks-notes/";
 async function main(){
@@ -9,7 +9,7 @@ async function main(){
  const w=new ListWidget();w.backgroundColor=new Color("#105e55");w.setPadding(12,12,12,12);w.url=url;w.refreshAfterDate=new Date(Date.now()+15*60000);
  const family=config.widgetFamily||"large";
  
- function line(parent,s,size,bold=false,color="#ffffff",limit=1){const row=parent===w?parent.addStack():parent;if(parent===w){row.layoutHorizontally();row.addSpacer();}const t=row.addText("\u200F"+String(s));t.font=bold?Font.boldSystemFont(size):Font.systemFont(size);t.textColor=new Color(color);t.lineLimit=limit;if(parent===w)t.rightAlignText();else t.centerAlignText();return t;}
+ function line(parent,s,size,bold=false,color="#ffffff",limit=1){const row=parent===w?parent.addStack():parent;if(parent===w)row.layoutHorizontally();const t=row.addText("\u200F"+String(s));t.font=bold?Font.boldSystemFont(size):Font.systemFont(size);t.textColor=new Color(color);t.lineLimit=limit;if(parent===w){t.leftAlignText();row.addSpacer();}else t.centerAlignText();return t;}
  line(w,"مهامي وملاحظاتي",family==="large"?20:16,true);w.addSpacer(5);
  try{
   if(!Keychain.contains(key))throw Error("افتح Scriptable للربط");
@@ -32,7 +32,7 @@ async function main(){
   }
   if(!visible.length)line(w,"لا توجد عناصر مفتوحة",13);
   if(visible.length>(family==="large"?3:1))line(w,"+"+(visible.length-(family==="large"?3:1))+" عناصر أخرى",10);
-  w.addSpacer();line(w,"آخر قراءة "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"})+" • V5.7",10,false,"#d0ebe4");
+  w.addSpacer();line(w,"آخر قراءة "+new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"})+" • V5.8",10,false,"#d0ebe4");
  }catch(e){line(w,"تعذر تحديث البيانات",14,true,"#ffb4a8");line(w,e.message,12,false,"#ffffff",2);w.addSpacer();}
  Script.setWidget(w);if(!config.runsInWidget)await w.presentLarge();Script.complete();
 }
